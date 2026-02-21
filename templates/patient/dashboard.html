@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Welcome, {{ current_user.full_name }}</h1>
+        <p>Manage your appointments and track queue status</p>
+    </div>
+
+    <!-- Active Token -->
+    {% if active_token %}
+    <div class="card mb-4" style="border-color: rgba(108, 99, 255, 0.4);">
+        <div class="queue-position pulse">
+            <div class="position-num">#{{ active_token.queue_position }}</div>
+            <div class="position-text">
+                <h3>Your Queue Position</h3>
+                <p>Token: {{ active_token.token_number }} — Status: {{ active_token.status.replace('_', ' ').title() }}
+                </p>
+            </div>
+            <a href="{{ url_for('patient.token_view', token_id=active_token.id) }}" class="btn btn-primary btn-sm">View
+                Token</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="grid grid-4 mb-4">
+        <a href="{{ url_for('patient.doctors') }}" class="stat-card" style="text-decoration: none;">
+            <div class="stat-icon purple">👨‍⚕️</div>
+            <div class="stat-info">
+                <p>Find & Book</p>
+                <h3 style="font-size: 1rem;">Browse Doctors</h3>
+            </div>
+        </a>
+        <a href="{{ url_for('patient.appointments') }}" class="stat-card" style="text-decoration: none;">
+            <div class="stat-icon blue">📋</div>
+            <div class="stat-info">
+                <p>History</p>
+                <h3 style="font-size: 1rem;">My Appointments</h3>
+            </div>
+        </a>
+        <a href="{{ url_for('patient.queue_status') }}" class="stat-card" style="text-decoration: none;">
+            <div class="stat-icon orange">📊</div>
+            <div class="stat-info">
+                <p>Live</p>
+                <h3 style="font-size: 1rem;">Queue Status</h3>
+            </div>
+        </a>
+        <a href="{{ url_for('display.queue_display') }}" class="stat-card" style="text-decoration: none;">
+            <div class="stat-icon teal">📺</div>
+            <div class="stat-info">
+                <p>Public</p>
+                <h3 style="font-size: 1rem;">Queue Display</h3>
+            </div>
+        </a>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3>📅 Upcoming Appointments</h3>
+            <a href="{{ url_for('patient.doctors') }}" class="btn btn-primary btn-sm">+ Book New</a>
+        </div>
+        {% if upcoming %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Doctor</th>
+                        <th>Specialty</th>
+                        <th>Token</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in upcoming %}
+                    <tr>
+                        <td>{{ appt.appointment_date.strftime('%b %d, %Y') }}</td>
+                        <td>{{ appt.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ appt.doctor.user.full_name }}</td>
+                        <td>{{ appt.doctor.specialty }}</td>
+                        <td>
+                            {% if appt.token %}
+                            <strong>{{ appt.token.token_number }}</strong>
+                            {% else %}
+                            —
+                            {% endif %}
+                        </td>
+                        <td><span class="status-badge status-{{ appt.status }}">{{ appt.status }}</span></td>
+                        <td>
+                            {% if appt.token %}
+                            <a href="{{ url_for('patient.token_view', token_id=appt.token.id) }}"
+                                class="btn btn-secondary btn-sm">View Token</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📅</div>
+            <h3>No Upcoming Appointments</h3>
+            <p>Book an appointment with one of our specialists</p>
+            <a href="{{ url_for('patient.doctors') }}" class="btn btn-primary mt-2">Find Doctors</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Past Appointments -->
+    {% if past %}
+    <div class="card">
+        <div class="card-header">
+            <h3>📜 Recent History</h3>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Doctor</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in past %}
+                    <tr>
+                        <td>{{ appt.appointment_date.strftime('%b %d, %Y') }}</td>
+                        <td>{{ appt.doctor.user.full_name }}</td>
+                        <td><span class="status-badge status-{{ appt.status }}">{{ appt.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

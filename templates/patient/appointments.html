@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Appointments — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>My Appointments</h1>
+        <p>View all your appointments</p>
+    </div>
+
+    <div class="card">
+        {% if appointments %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Doctor</th>
+                        <th>Specialty</th>
+                        <th>Token</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td>{{ appt.appointment_date.strftime('%b %d, %Y') }}</td>
+                        <td>{{ appt.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ appt.doctor.user.full_name }}</td>
+                        <td>{{ appt.doctor.specialty }}</td>
+                        <td>{% if appt.token %}<strong>{{ appt.token.token_number }}</strong>{% else %}—{% endif %}</td>
+                        <td><span class="status-badge status-{{ appt.status }}">{{ appt.status }}</span></td>
+                        <td>
+                            {% if appt.token %}
+                            <a href="{{ url_for('patient.token_view', token_id=appt.token.id) }}"
+                                class="btn btn-secondary btn-sm">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📋</div>
+            <h3>No Appointments Yet</h3>
+            <p>Book your first appointment with our doctors</p>
+            <a href="{{ url_for('patient.doctors') }}" class="btn btn-primary mt-2">Find Doctors</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}My Schedule — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px;">
+    <div class="page-header">
+        <h1>My Schedule</h1>
+        <p>Manage your weekly availability</p>
+    </div>
+
+    <div class="card">
+        {% if schedules %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Slot (min)</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr>
+                        <td><strong>{{ schedule.day_name }}</strong></td>
+                        <td>{{ schedule.start_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ schedule.end_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ schedule.slot_duration }} min</td>
+                        <td>
+                            {% if schedule.is_active %}
+                            <span class="status-badge status-completed">Active</span>
+                            {% else %}
+                            <span class="status-badge status-cancelled">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('doctor.update_schedule') }}"
+                                style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                <input type="hidden" name="schedule_id" value="{{ schedule.id }}">
+                                <input type="time" name="start_time" value="{{ schedule.start_time.strftime('%H:%M') }}"
+                                    class="form-control" style="width: 110px; padding: 6px 8px; font-size: 0.8rem;">
+                                <input type="time" name="end_time" value="{{ schedule.end_time.strftime('%H:%M') }}"
+                                    class="form-control" style="width: 110px; padding: 6px 8px; font-size: 0.8rem;">
+                                <label
+                                    style="display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--text-secondary);">
+                                    <input type="checkbox" name="is_active" {% if schedule.is_active %}checked{% endif
+                                        %}>
+                                    Active
+                                </label>
+                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">🗓️</div>
+            <h3>No Schedule Set</h3>
+            <p>Contact admin to set up your schedule</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-3">
+        <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Add Doctor — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <div class="page-header">
+        <h1>Add New Doctor</h1>
+        <p>Create a new doctor profile (default password: doctor123)</p>
+    </div>
+
+    <div class="card">
+        <form method="POST">
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="full_name">Full Name *</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control" placeholder="Dr. Full Name"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label for="username">Username *</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="dr.username"
+                        required>
+                </div>
+            </div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="doctor@hospital.com"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" id="phone" name="phone" class="form-control" placeholder="98XXXXXXXX">
+                </div>
+            </div>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="specialty">Specialty *</label>
+                    <input type="text" id="specialty" name="specialty" class="form-control"
+                        placeholder="e.g. Cardiology" required>
+                </div>
+                <div class="form-group">
+                    <label for="department">Department *</label>
+                    <input type="text" id="department" name="department" class="form-control"
+                        placeholder="e.g. Cardiology" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="qualification">Qualification</label>
+                <input type="text" id="qualification" name="qualification" class="form-control"
+                    placeholder="e.g. MBBS, MD">
+            </div>
+            <div class="form-group">
+                <label for="consultation_fee">Consultation Fee (NPR)</label>
+                <input type="number" id="consultation_fee" name="consultation_fee" class="form-control" value="500"
+                    min="0">
+            </div>
+            <div class="form-group">
+                <label for="bio">Bio</label>
+                <textarea id="bio" name="bio" class="form-control" placeholder="Brief bio..."></textarea>
+            </div>
+            <div class="flex-between">
+                <a href="{{ url_for('admin.doctors') }}" class="btn btn-secondary">← Back</a>
+                <button type="submit" class="btn btn-primary">Add Doctor</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

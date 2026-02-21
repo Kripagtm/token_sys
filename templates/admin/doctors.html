@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Manage Doctors — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header flex-between">
+        <div>
+            <h1>Manage Doctors</h1>
+            <p>View and manage doctor profiles</p>
+        </div>
+        <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary">+ Add Doctor</a>
+    </div>
+
+    {% if doctors %}
+    <div class="grid grid-3">
+        {% for doctor in doctors %}
+        <div class="doctor-card">
+            <div class="doctor-avatar" style="background: {{ doctor.avatar_color }}">
+                {{ doctor.user.full_name[0] }}{{ doctor.user.full_name.split(' ')[-1][0] if ' ' in doctor.user.full_name
+                else '' }}
+            </div>
+            <h3>{{ doctor.user.full_name }}</h3>
+            <div class="specialty">{{ doctor.specialty }}</div>
+            <div class="department">{{ doctor.department }}</div>
+            <p style="color: var(--text-muted); font-size: 0.8rem;">{{ doctor.qualification }}</p>
+            <div class="fee">NPR {{ "%.0f"|format(doctor.consultation_fee) }}</div>
+            <div style="color: var(--text-muted); font-size: 0.8rem;">
+                📧 {{ doctor.user.email }}<br>
+                📞 {{ doctor.user.phone }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <div class="icon">👨‍⚕️</div>
+            <h3>No Doctors Added</h3>
+            <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary mt-2">Add Doctor</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

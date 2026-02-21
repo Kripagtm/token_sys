@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Welcome, {{ doctor.user.full_name }}</h1>
+        <p>{{ doctor.specialty }} — {{ doctor.department }}</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-3 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon orange">⏳</div>
+            <div class="stat-info">
+                <h3>{{ waiting }}</h3>
+                <p>Patients Waiting</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue">🔄</div>
+            <div class="stat-info">
+                <h3>{% if current_token %}1{% else %}0{% endif %}</h3>
+                <p>Currently Serving</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div class="stat-info">
+                <h3>{{ completed }}</h3>
+                <p>Completed Today</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Patient -->
+    <div class="card mb-4" style="border-color: rgba(16, 185, 129, 0.3);">
+        <div class="card-header">
+            <h3>🔔 Current Patient</h3>
+            {% if not current_token %}
+            <form method="POST" action="{{ url_for('doctor.call_next') }}">
+                <button type="submit" class="btn btn-success btn-sm">📢 Call Next Patient</button>
+            </form>
+            {% endif %}
+        </div>
+        {% if current_token %}
+        <div class="flex gap-2" style="align-items: center; flex-wrap: wrap;">
+            <div class="queue-position pulse"
+                style="flex: 1; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.06);">
+                <div class="position-num" style="color: var(--success); font-size: 1.8rem;">{{
+                    current_token.token_number }}</div>
+                <div class="position-text">
+                    <h3>{{ current_token.appointment.patient.full_name }}</h3>
+                    <p>{{ current_token.appointment.patient.phone or 'No phone' }} • Called: {{
+                        current_token.called_at.strftime('%I:%M %p') if current_token.called_at else 'Just now' }}</p>
+                    {% if current_token.appointment.reason %}
+                    <p><strong>Reason:</strong> {{ current_token.appointment.reason }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <form method="POST" action="{{ url_for('doctor.complete_patient', token_id=current_token.id) }}" class="mt-3">
+            <div class="form-group">
+                <label for="notes">Consultation Notes</label>
+                <textarea id="notes" name="notes" class="form-control"
+                    placeholder="Add notes about this consultation..."></textarea>
+            </div>
+            <div class="flex-between">
+                <form method="POST" action="{{ url_for('doctor.call_next') }}" style="display: inline;">
+                    <button type="submit" class="btn btn-warning btn-sm">Skip & Call Next</button>
+                </form>
+                <button type="submit" class="btn btn-success">✅ Complete Consultation</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="empty-state" style="padding: 1.5rem;">
+            <h3>No Patient Being Served</h3>
+            <p>Click "Call Next Patient" to begin your consultations</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Today's Schedule -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📋 Today's Appointments ({{ appointments|length }})</h3>
+            <a href="{{ url_for('doctor.schedule') }}" class="btn btn-secondary btn-sm">Manage Schedule</a>
+        </div>
+        {% if appointments %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Patient</th>
+                        <th>Token</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr>
+                        <td>{{ appt.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ appt.patient.full_name }}</td>
+                        <td>{% if appt.token %}<strong>{{ appt.token.token_number }}</strong>{% else %}—{% endif %}</td>
+                        <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">{{ appt.reason or '—'
+                            }}</td>
+                        <td>
+                            {% if appt.token %}
+                            <span class="status-badge status-{{ appt.token.status }}">{{ appt.token.status.replace('_',
+                                ' ').title() }}</span>
+                            {% else %}
+                            <span class="status-badge status-{{ appt.status }}">{{ appt.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 1.5rem;">
+            <h3>No Appointments Today</h3>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

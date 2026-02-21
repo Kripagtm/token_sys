@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Your Token — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 500px;">
+    <div class="card token-card">
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.5rem;">Your Digital Token</p>
+        <div class="token-number">{{ token.token_number }}</div>
+        <span class="status-badge status-{{ token.status }}">{{ token.status.replace('_', ' ').title() }}</span>
+
+        <!-- QR Code -->
+        <div class="token-qr">
+            <img src="{{ url_for('patient.token_qr', token_id=token.id) }}" alt="Token QR Code">
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.8rem;">Scan this QR code at the hospital</p>
+
+        <!-- Queue Position -->
+        {% if token.status == 'waiting' %}
+        <div class="queue-position mt-3">
+            <div class="position-num">#{{ token.queue_position }}</div>
+            <div class="position-text">
+                <h3>Queue Position</h3>
+                <p>You are number {{ token.queue_position }} in line</p>
+            </div>
+        </div>
+        {% elif token.status == 'in_progress' %}
+        <div class="queue-position mt-3 pulse"
+            style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.06);">
+            <div class="position-num" style="color: var(--success);">🔔</div>
+            <div class="position-text">
+                <h3 style="color: var(--success);">It's Your Turn!</h3>
+                <p>Please proceed to the consultation room</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Details -->
+        <div class="token-details">
+            <div class="detail-row">
+                <span class="detail-label">Doctor</span>
+                <span class="detail-value">{{ token.appointment.doctor.user.full_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Specialty</span>
+                <span class="detail-value">{{ token.appointment.doctor.specialty }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Date</span>
+                <span class="detail-value">{{ token.appointment.appointment_date.strftime('%b %d, %Y') }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Time</span>
+                <span class="detail-value">{{ token.appointment.appointment_time.strftime('%I:%M %p') }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Fee</span>
+                <span class="detail-value">NPR {{ "%.0f"|format(token.appointment.doctor.consultation_fee) }}</span>
+            </div>
+        </div>
+
+        <div class="mt-3 flex-between">
+            <a href="{{ url_for('patient.dashboard') }}" class="btn btn-secondary btn-sm">← Dashboard</a>
+            <a href="{{ url_for('patient.queue_status') }}" class="btn btn-primary btn-sm">Queue Status</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}MediQueue — Hospital Appointment & Queue Management{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Smart Hospital<br>Queue Management</h1>
+    <p>Book appointments online, get digital tokens, and track your queue position in real-time. No more long waits.</p>
+    <div class="hero-actions">
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Go to Dashboard →</a>
+        {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Book Appointment →</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">Login</a>
+        {% endif %}
+        <a href="{{ url_for('display.queue_display') }}" class="btn btn-secondary btn-lg">📺 Queue Display</a>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section container">
+    <h2>Why Choose MediQueue?</h2>
+    <div class="grid grid-3">
+        <div class="feature-card">
+            <div class="feature-icon">📅</div>
+            <h3>Online Booking</h3>
+            <p>Book appointments from anywhere. Choose your doctor, date, and preferred time slot.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🎫</div>
+            <h3>Digital Tokens</h3>
+            <p>Receive a unique QR-based digital token. No physical queues, no paper tokens.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Live Queue Status</h3>
+            <p>Track your position in real-time. Know exactly when it's your turn.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">👨‍⚕️</div>
+            <h3>Doctor Schedules</h3>
+            <p>View doctor availability, specialties, and consultation fees before booking.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <h3>Notifications</h3>
+            <p>Get SMS and email alerts for appointment confirmations and queue updates.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📺</div>
+            <h3>Waiting Room Display</h3>
+            <p>Large-screen TV mode for hospital waiting areas with auto-refreshing queue status.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Doctors Section -->
+{% if doctors %}
+<section class="doctors-section container">
+    <h2>Our Specialists</h2>
+    <div class="grid grid-3">
+        {% for doctor in doctors %}
+        <div class="doctor-card">
+            <div class="doctor-avatar" style="background: {{ doctor.avatar_color }}">
+                {{ doctor.user.full_name[0] }}{{ doctor.user.full_name.split(' ')[-1][0] if ' ' in doctor.user.full_name
+                else '' }}
+            </div>
+            <h3>{{ doctor.user.full_name }}</h3>
+            <div class="specialty">{{ doctor.specialty }}</div>
+            <div class="department">{{ doctor.department }}</div>
+            <div class="fee">NPR {{ "%.0f"|format(doctor.consultation_fee) }}</div>
+            {% if current_user.is_authenticated and current_user.role == 'patient' %}
+            <a href="{{ url_for('patient.book', doctor_id=doctor.id) }}" class="btn btn-primary btn-sm">Book Now</a>
+            {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-sm">Register to Book</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

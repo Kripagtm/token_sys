@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Find Doctors — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Find a Doctor</h1>
+        <p>Browse specialists and book your appointment</p>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card mb-4">
+        <div class="flex-between gap-2" style="flex-wrap: wrap;">
+            <input type="text" id="doctor-search" class="form-control" placeholder="🔍 Search by name or specialty..."
+                style="max-width: 400px;">
+            <div class="flex gap-1" style="flex-wrap: wrap;">
+                <a href="{{ url_for('patient.doctors') }}"
+                    class="btn btn-sm {% if not selected_specialty %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+                {% for s in specialties %}
+                <a href="{{ url_for('patient.doctors', specialty=s) }}"
+                    class="btn btn-sm {% if selected_specialty == s %}btn-primary{% else %}btn-secondary{% endif %}">{{
+                    s }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctors Grid -->
+    {% if doctors %}
+    <div class="grid grid-3">
+        {% for doctor in doctors %}
+        <div class="doctor-card">
+            <div class="doctor-avatar" style="background: {{ doctor.avatar_color }}">
+                {{ doctor.user.full_name[0] }}{{ doctor.user.full_name.split(' ')[-1][0] if ' ' in doctor.user.full_name
+                else '' }}
+            </div>
+            <h3>{{ doctor.user.full_name }}</h3>
+            <div class="specialty">{{ doctor.specialty }}</div>
+            <div class="department">{{ doctor.department }}</div>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem;">{{ doctor.qualification }}
+            </p>
+            <div class="fee">NPR {{ "%.0f"|format(doctor.consultation_fee) }}</div>
+            <a href="{{ url_for('patient.book', doctor_id=doctor.id) }}" class="btn btn-primary btn-sm">Book
+                Appointment</a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">🔍</div>
+        <h3>No Doctors Found</h3>
+        <p>Try a different search or filter</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

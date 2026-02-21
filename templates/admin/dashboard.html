@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Admin Dashboard</h1>
+        <p>{{ today.strftime('%A, %B %d, %Y') }}</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-4 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon purple">📅</div>
+            <div class="stat-info">
+                <h3>{{ total_appointments }}</h3>
+                <p>Today's Appointments</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon orange">⏳</div>
+            <div class="stat-info">
+                <h3>{{ waiting }}</h3>
+                <p>Waiting in Queue</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue">🔄</div>
+            <div class="stat-info">
+                <h3>{{ in_progress }}</h3>
+                <p>In Consultation</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div class="stat-info">
+                <h3>{{ completed }}</h3>
+                <p>Completed Today</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-2 mb-4">
+        <div class="stat-card">
+            <div class="stat-icon teal">👨‍⚕️</div>
+            <div class="stat-info">
+                <h3>{{ total_doctors }}</h3>
+                <p>Active Doctors</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red">👤</div>
+            <div class="stat-info">
+                <h3>{{ total_patients }}</h3>
+                <p>Registered Patients</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-3 mb-4">
+        <a href="{{ url_for('admin.queue') }}" class="card" style="text-decoration: none; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📊</div>
+            <h3>Manage Queue</h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Call patients, manage flow</p>
+        </a>
+        <a href="{{ url_for('admin.walkin') }}" class="card" style="text-decoration: none; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚶</div>
+            <h3>Walk-in Patient</h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Register walk-in appointment</p>
+        </a>
+        <a href="{{ url_for('admin.doctors') }}" class="card" style="text-decoration: none; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">👨‍⚕️</div>
+            <h3>Manage Doctors</h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">Add, edit doctor profiles</p>
+        </a>
+    </div>
+
+    <!-- Today's Appointments -->
+    <div class="card">
+        <div class="card-header">
+            <h3>📋 Today's Appointments</h3>
+            <a href="{{ url_for('admin.queue') }}" class="btn btn-primary btn-sm">Manage Queue →</a>
+        </div>
+        {% if recent %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Token</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in recent %}
+                    <tr>
+                        <td>{{ appt.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td>{{ appt.patient.full_name }}</td>
+                        <td>{{ appt.doctor.user.full_name }}</td>
+                        <td>{% if appt.token %}<strong>{{ appt.token.token_number }}</strong>{% else %}—{% endif %}</td>
+                        <td><span class="status-badge status-{{ appt.status }}">{{ appt.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📅</div>
+            <h3>No Appointments Today</h3>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

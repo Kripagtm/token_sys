@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Walk-in Registration — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <div class="page-header">
+        <h1>Walk-in Patient</h1>
+        <p>Register a walk-in patient appointment</p>
+    </div>
+
+    <div class="card">
+        <form method="POST">
+            <div class="form-group">
+                <label for="patient_name">Patient Name *</label>
+                <input type="text" id="patient_name" name="patient_name" class="form-control" placeholder="Full name"
+                    required>
+            </div>
+            <div class="form-group">
+                <label for="patient_phone">Phone Number</label>
+                <input type="text" id="patient_phone" name="patient_phone" class="form-control"
+                    placeholder="98XXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label for="doctor_id">Select Doctor *</label>
+                <select id="doctor_id" name="doctor_id" class="form-control" required>
+                    <option value="">— Choose Doctor —</option>
+                    {% for doc in doctors %}
+                    <option value="{{ doc.id }}">{{ doc.user.full_name }} ({{ doc.specialty }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="reason">Reason for Visit</label>
+                <textarea id="reason" name="reason" class="form-control"
+                    placeholder="Brief symptoms or reason..."></textarea>
+            </div>
+            <div class="flex-between">
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">← Back</a>
+                <button type="submit" class="btn btn-primary">Register Walk-in</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

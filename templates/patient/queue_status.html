@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Queue Status — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px;" data-auto-refresh="15000">
+    <div class="page-header">
+        <h1>Live Queue Status</h1>
+        <p>Track your position in real-time • Auto-refreshes every 15 seconds</p>
+    </div>
+
+    {% if tokens %}
+    {% for token in tokens %}
+    <div class="card mb-4">
+        <div class="queue-position {% if token.status == 'in_progress' %}pulse{% endif %}"
+            style="{% if token.status == 'in_progress' %}border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.06);{% endif %}">
+            {% if token.status == 'in_progress' %}
+            <div class="position-num" style="color: var(--success);">🔔</div>
+            <div class="position-text">
+                <h3 style="color: var(--success);">It's Your Turn!</h3>
+                <p>Token: {{ token.token_number }} • {{ token.appointment.doctor.user.full_name }}</p>
+            </div>
+            {% else %}
+            <div class="position-num">#{{ token.queue_position }}</div>
+            <div class="position-text">
+                <h3>Position in Queue</h3>
+                <p>Token: {{ token.token_number }} • {{ token.appointment.doctor.user.full_name }}</p>
+            </div>
+            {% endif %}
+            <a href="{{ url_for('patient.token_view', token_id=token.id) }}" class="btn btn-secondary btn-sm">View
+                Token</a>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="card">
+        <div class="empty-state">
+            <div class="icon">📊</div>
+            <h3>No Active Queue</h3>
+            <p>You don't have any active tokens for today</p>
+            <a href="{{ url_for('patient.doctors') }}" class="btn btn-primary mt-2">Book Appointment</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

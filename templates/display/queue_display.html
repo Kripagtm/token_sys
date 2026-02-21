@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Display — MediQueue</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            overflow: hidden;
+        }
+
+        .navbar,
+        .footer {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tv-mode" id="tv-queue-display" data-doctor-id="{{ selected_doctor or '' }}">
+        <!-- Header -->
+        <div class="tv-header">
+            <h1>🏥 MediQueue — Patient Queue</h1>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">
+                {{ "Now" | string }} • Auto-refreshes every 10 seconds
+                {% if selected_doctor %}
+                • Filtered by Doctor
+                {% endif %}
+            </p>
+            <!-- Doctor Filter -->
+            <div class="flex gap-1 mt-2" style="justify-content: center; flex-wrap: wrap;">
+                <a href="{{ url_for('display.queue_display') }}"
+                    class="btn btn-sm {% if not selected_doctor %}btn-primary{% else %}btn-secondary{% endif %}">All
+                    Doctors</a>
+                {% for doc in doctors %}
+                <a href="{{ url_for('display.queue_display', doctor_id=doc.id) }}"
+                    class="btn btn-sm {% if selected_doctor == doc.id %}btn-primary{% else %}btn-secondary{% endif %}">{{
+                    doc.user.full_name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Now Serving -->
+        <div class="tv-current" id="tv-current-content">
+            {% if current_tokens %}
+            {% for t in current_tokens %}
+            <div {% if not loop.first
+                %}style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border-color);" {% endif %}>
+                <div class="now-serving">Now Serving</div>
+                <div class="current-token">{{ t.token_number }}</div>
+                <div class="current-patient">{{ t.appointment.patient.full_name }}</div>
+                <div class="current-doctor">{{ t.appointment.doctor.user.full_name }} — {{
+                    t.appointment.doctor.department }}</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="now-serving">Waiting</div>
+            <div class="current-token" style="font-size: 2rem;">No Active Patient</div>
+            <div class="current-patient" style="color: var(--text-muted);">Queue will update automatically</div>
+            {% endif %}
+        </div>
+
+        <!-- Waiting -->
+        <div class="tv-waiting">
+            <h2>⏳ Up Next ({{ waiting_tokens|length }} waiting)</h2>
+            <div class="tv-waiting-list" id="tv-waiting-list">
+                {% if waiting_tokens %}
+                {% for t in waiting_tokens %}
+                <div class="tv-waiting-item">
+                    <div class="token">{{ t.token_number }}</div>
+                    <div class="name">{{ t.appointment.doctor.user.full_name }}</div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p style="color: var(--text-muted);">No patients in waiting queue</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div
+            style="position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-secondary); border-top: 1px solid var(--border-color); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-muted);">🏥 MediQueue Hospital</span>
+            <span style="color: var(--success);">✅ {{ completed_count }} completed today</span>
+            <span style="color: var(--text-muted);">Auto-refresh active</span>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

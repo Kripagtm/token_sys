@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Queue Management — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container" data-auto-refresh="10000">
+    <div class="page-header">
+        <h1>Queue Management</h1>
+        <p>Manage patient queue in real-time • Auto-refreshes every 10 seconds</p>
+    </div>
+
+    <!-- Doctor Filter -->
+    <div class="card mb-4">
+        <div class="flex gap-1" style="flex-wrap: wrap; align-items: center;">
+            <span style="color: var(--text-secondary); font-weight: 500;">Filter by Doctor:</span>
+            <a href="{{ url_for('admin.queue') }}"
+                class="btn btn-sm {% if not selected_doctor %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+            {% for doc in doctors %}
+            <a href="{{ url_for('admin.queue', doctor_id=doc.id) }}"
+                class="btn btn-sm {% if selected_doctor == doc.id %}btn-primary{% else %}btn-secondary{% endif %}">{{
+                doc.user.full_name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Current Patient -->
+    <div class="card mb-4" style="border-color: rgba(16, 185, 129, 0.3);">
+        <div class="card-header">
+            <h3>🔔 Now Serving</h3>
+            <form method="POST" action="{{ url_for('admin.call_next') }}" style="display: inline;">
+                <input type="hidden" name="doctor_id" value="{{ selected_doctor or '' }}">
+                <button type="submit" class="btn btn-success btn-sm">📢 Call Next Patient</button>
+            </form>
+        </div>
+        {% if current %}
+        <div class="queue-position pulse"
+            style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.06);">
+            <div class="position-num" style="color: var(--success); font-size: 2rem;">{{ current.token_number }}</div>
+            <div class="position-text">
+                <h3>{{ current.appointment.patient.full_name }}</h3>
+                <p>Doctor: {{ current.appointment.doctor.user.full_name }} • Called: {{
+                    current.called_at.strftime('%I:%M %p') if current.called_at else 'Just now' }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 1.5rem;">
+            <h3>No Patient Being Served</h3>
+            <p>Click "Call Next Patient" to begin</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Waiting Queue -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3>⏳ Waiting Queue ({{ waiting|length }})</h3>
+        </div>
+        {% if waiting %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Position</th>
+                        <th>Token</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for token in waiting %}
+                    <tr>
+                        <td><strong>#{{ token.queue_position }}</strong></td>
+                        <td><strong>{{ token.token_number }}</strong></td>
+                        <td>{{ token.appointment.patient.full_name }}</td>
+                        <td>{{ token.appointment.doctor.user.full_name }}</td>
+                        <td>{{ token.appointment.appointment_time.strftime('%I:%M %p') }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.skip_token', token_id=token.id) }}"
+                                style="display: inline;">
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Mark as no-show?')">Skip</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 1.5rem;">
+            <h3>Queue is Empty</h3>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Completed -->
+    {% if completed %}
+    <div class="card">
+        <div class="card-header">
+            <h3>✅ Completed Today ({{ completed|length }})</h3>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Token</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Completed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for token in completed %}
+                    <tr>
+                        <td>{{ token.token_number }}</td>
+                        <td>{{ token.appointment.patient.full_name }}</td>
+                        <td>{{ token.appointment.doctor.user.full_name }}</td>
+                        <td>{{ token.completed_at.strftime('%I:%M %p') if token.completed_at else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment — MediQueue{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px;">
+    <div class="page-header">
+        <h1>Book Appointment</h1>
+        <p>Select your preferred date and time with {{ doctor.user.full_name }}</p>
+    </div>
+
+    <!-- Doctor Info -->
+    <div class="card mb-4">
+        <div class="flex gap-2" style="align-items: center;">
+            <div class="doctor-avatar"
+                style="background: {{ doctor.avatar_color }}; width: 60px; height: 60px; font-size: 1.2rem;">
+                {{ doctor.user.full_name[0] }}{{ doctor.user.full_name.split(' ')[-1][0] if ' ' in doctor.user.full_name
+                else '' }}
+            </div>
+            <div>
+                <h3>{{ doctor.user.full_name }}</h3>
+                <div style="color: var(--accent-secondary); font-size: 0.9rem;">{{ doctor.specialty }} — {{
+                    doctor.department }}</div>
+                <div style="color: var(--text-muted); font-size: 0.85rem;">{{ doctor.qualification }}</div>
+                <div style="color: var(--accent-primary); font-weight: 700; margin-top: 4px;">Fee: NPR {{
+                    "%.0f"|format(doctor.consultation_fee) }}</div>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" onsubmit="return validateBookingForm()">
+        <input type="hidden" name="appointment_date" id="selected-date">
+        <input type="hidden" name="appointment_time" id="selected-time">
+
+        <!-- Date Selection -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>📅 Select Date</h3>
+            </div>
+            <div class="date-slots">
+                {% for entry in available_dates %}
+                <button type="button" class="date-tab" data-date="{{ entry.date.strftime('%Y-%m-%d') }}">
+                    <span class="day">{{ entry.date.strftime('%a') }}</span>
+                    <span class="date">{{ entry.date.strftime('%d') }}</span>
+                    <span class="day">{{ entry.date.strftime('%b') }}</span>
+                </button>
+                {% endfor %}
+            </div>
+
+            {% if not available_dates %}
+            <div class="empty-state">
+                <div class="icon">🗓️</div>
+                <h3>No Available Slots</h3>
+                <p>This doctor has no scheduled slots for the next 7 days.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Time Slots -->
+        {% for entry in available_dates %}
+        <div class="date-panel card mb-4" data-date="{{ entry.date.strftime('%Y-%m-%d') }}" style="display: none;">
+            <div class="card-header">
+                <h3>⏰ Available Times — {{ entry.date.strftime('%A, %b %d') }}</h3>
+                <span class="status-badge status-confirmed">{{ entry.schedule.start_time.strftime('%I:%M %p') }} - {{
+                    entry.schedule.end_time.strftime('%I:%M %p') }}</span>
+            </div>
+            <div class="time-slots">
+                {% for slot in entry.slots %}
+                <button type="button" class="time-slot {% if not slot.available %}taken{% endif %}"
+                    data-time="{{ slot.time.strftime('%H:%M') }}" {% if not slot.available %}disabled{% endif %}>
+                    {{ slot.time.strftime('%I:%M %p') }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Reason -->
+        <div class="card mb-4">
+            <div class="form-group">
+                <label for="reason">Reason for Visit (Optional)</label>
+                <textarea id="reason" name="reason" class="form-control"
+                    placeholder="Briefly describe your symptoms or reason..."></textarea>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex-between">
+            <a href="{{ url_for('patient.doctors') }}" class="btn btn-secondary">← Back to Doctors</a>
+            <button type="submit" class="btn btn-primary btn-lg">Confirm Booking</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
